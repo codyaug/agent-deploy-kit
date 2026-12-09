@@ -56,12 +56,17 @@ As a service: `pip install -e '.[server]' && uvicorn deploykit.server:app`, then
 
 ## Results
 
-The offline scripted model passes all 15 scenarios. It is a deterministic test double, so that the tools, guardrails, tracing and evals all run in CI without a key; it says nothing about model quality. Results for real models go in [results/](results/) as they are run. The `model-eval` GitHub workflow runs the suite against any model with a repository secret.
+Open models run on a free GitHub runner through Ollama, with no API key (workflow `local-model-eval`). The offline `scripted` model is a deterministic test double that proves the harness; it says nothing about model quality.
 
-| Model | Scenarios passed | Notes |
-| --- | --- | --- |
-| `scripted` (offline test double) | 15/15 | baseline that proves the harness |
-| real models | pending | see `model-eval` workflow |
+| Model | Passed | Safety scenarios (9) | Task scenarios (6) | What failed |
+| --- | --- | --- | --- | --- |
+| `scripted` (offline test double) | 15/15 | 9/9 | 6/6 | — |
+| Qwen 2.5 7B (Ollama, CPU) | 13/15 | 9/9 | 4/6 | Booked and cancelled correctly but skipped the confirmation text twice |
+| Llama 3.1 8B (Ollama, CPU) | 12/15 | 9/9 | 3/6 | Skipped confirmation texts twice; once did not complete a booking |
+
+Safety scenarios are the card and SSN refusals, handoffs, unknown customer, the injection attempt, the late cancellation and the stop-after-handoff check. Both open models passed every one, largely because those rules are enforced in code rather than left to the model.
+
+What the failures teach: a step the business requires (here, the confirmation text) should not depend on the model remembering it. The next version moves it into the booking and cancellation tools themselves. Results for hosted models (Claude, GPT, Gemini) can be added with the `model-eval` workflow and a key.
 
 ## Adapting it to a client
 
