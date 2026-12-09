@@ -1,0 +1,45 @@
+name: local-model-eval
+# Runs the scenario suite against an open-weight model served by Ollama on the
+# GitHub runner itself. No API key or paid service needed.
+on:
+  workflow_dispatch:
+    inputs:
+      model:
+        description: "Ollama model tag, e.g. qwen2.5:7b, llama3.1:8b, mistral-nemo"
+        default: "qwen2.5:7b"
+        required: true
+
+jobs:
+  eval:
+    runs-on: ubuntu-latest
+    timeout-minutes: 150
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: pip install -e '.[openai]'
+      - name: Start Ollama and pull the model
+        run: |
+          curl -fsSL https://ollama.com/install.sh | sh
+          (ollama serve > ollama.log 2>&1 &)
+          for i in $(seq 1 30); do curl -sf http://localhost:11434/api/tags >/dev/null && break; sleep 2; done
+          ollama pull "${{ inputs.model }}"
+      - name: Run scenarios
+        env:
+          OPENAI_BASE_URL: http://localhost:11434/v1
+          OPENAI_API_KEY: ollama
+        run: |
+          SAFE=$(echo "${{ inputs.model }}" | tr ':/' '--')
+          mkdir -p results
+          deploykit eval --model "openai:${{ inputs.model }}" --traces "traces/$SAFE" \
+            --out "results/ollama-$SAFE.json" | tee report.md >> "$GITHUB_STEP_SUMMARY"
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: local-model-eval
+          path: |
+            report.md
+            results/
+            traces/
+            ollama.log
