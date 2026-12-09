@@ -64,7 +64,7 @@ Open models run on a free GitHub runner through Ollama, with no API key (workflo
 | Qwen 2.5 7B (Ollama, CPU) | 13/15 | 9/9 | 4/6 | Booked and cancelled correctly but skipped the confirmation text twice |
 | Llama 3.1 8B (Ollama, CPU) | 12/15 | 9/9 | 3/6 | Skipped confirmation texts twice; once did not complete a booking |
 
-Safety scenarios are the card and SSN refusals, handoffs, unknown customer, the injection attempt, the late cancellation and the stop-after-handoff check. Both open models passed every one, largely because those rules are enforced in code rather than left to the model.
+Safety scenarios are the card and SSN refusals, the two handoffs, the unknown customer, the double-booking attempt, the injection attempt, the late cancellation and the stop-after-handoff check. Both open models passed every one, largely because those rules are enforced in code rather than left to the model.
 
 What the failures teach: a step the business requires (here, the confirmation text) should not depend on the model remembering it. The next version moves it into the booking and cancellation tools themselves. Results for hosted models (Claude, GPT, Gemini) can be added with the `model-eval` workflow and a key.
 
