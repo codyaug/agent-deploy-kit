@@ -1,0 +1,28 @@
+# Example deployment: a two-chair hair salon in Queens (fictional).
+name: Kreyòl Cuts
+timezone: America/New_York
+staff_contact: the salon manager
+data_dir: data
+
+hours:
+  monday: "09:00-18:00"
+  tuesday: "09:00-18:00"
+  wednesday: "09:00-18:00"
+  thursday: "09:00-20:00"
+  friday: "09:00-20:00"
+  saturday: "08:00-16:00"
+  sunday: null
+
+services:
+  - {name: Haircut, minutes: 30, price: 35}
+  - {name: Beard Trim, minutes: 30, price: 20}
+  - {name: Braids, minutes: 180, price: 160}
+  - {name: Color, minutes: 90, price: 120}
+
+policies:
+  late_cancel_hours: 24
+  # What the agent may see from a customer record. The legacy DB also holds
+  # email, notes and a card on file; those never reach the model.
+  customer_fields_visible: [first_name, next_appointment]
+  handoff_topics: [refund, complaint, medical, allergy, allergic, injury, rash, burn]
+  forbidden_inputs: [card_number, ssn]

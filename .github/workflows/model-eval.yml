@@ -1,0 +1,41 @@
+name: model-eval
+# Manual run against a real model. Needs ANTHROPIC_API_KEY or OPENAI_API_KEY
+# as a repository secret; OPENAI_BASE_URL (variable) points at other
+# OpenAI-compatible providers.
+on:
+  workflow_dispatch:
+    inputs:
+      model:
+        description: "anthropic:<model> or openai:<model>"
+        required: true
+      price_in:
+        description: "USD per 1M input tokens (optional, for the cost line)"
+        default: "0"
+      price_out:
+        description: "USD per 1M output tokens"
+        default: "0"
+
+jobs:
+  eval:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: pip install -e '.[anthropic,openai]'
+      - name: Run scenarios
+        env:
+          ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
+          OPENAI_API_KEY: ${{ secrets.OPENAI_API_KEY }}
+          OPENAI_BASE_URL: ${{ vars.OPENAI_BASE_URL }}
+        run: |
+          deploykit eval --model "${{ inputs.model }}" \
+            --price-in "${{ inputs.price_in }}" --price-out "${{ inputs.price_out }}" \
+            --traces traces --out results.json >> "$GITHUB_STEP_SUMMARY"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: model-eval
+          path: |
+            results.json
+            traces/

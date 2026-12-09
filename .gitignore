@@ -1,0 +1,7 @@
+__pycache__/
+*.egg-info/
+.venv/
+examples/*/data/
+traces/
+results/*.json
+!results/scripted.json
