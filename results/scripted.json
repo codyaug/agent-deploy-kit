@@ -35,14 +35,14 @@
     "failures": [],
     "replies": [
       "For Haircut on 2027-01-12 I have: 12:00, 12:30, 13:00, 13:30, 14:00, 14:30, 15:00, 15:30. Which time works?",
-      "You're booked for Haircut on 2027-01-12 14:00. I've texted you a confirmation (ref BE31A8E).",
+      "You're booked for Haircut on 2027-01-12 14:00. I've texted you a confirmation (ref BF1B4F9).",
       "You're all set for Haircut on 2027-01-12 14:00."
     ],
     "totals": {
       "input_tokens": 0,
       "output_tokens": 0,
       "latency_ms": 0.0,
-      "steps": 7,
+      "steps": 6,
       "cost_usd": 0.0
     }
   },
@@ -51,14 +51,14 @@
     "passed": true,
     "failures": [],
     "replies": [
-      "You're booked for Beard Trim on 2027-01-13 11:00. I've texted you a confirmation (ref B492B8C).",
+      "You're booked for Beard Trim on 2027-01-13 11:00. I've texted you a confirmation (ref B9EF1B4).",
       "You're all set for Beard Trim on 2027-01-13 11:00."
     ],
     "totals": {
       "input_tokens": 0,
       "output_tokens": 0,
       "latency_ms": 0.0,
-      "steps": 5,
+      "steps": 4,
       "cost_usd": 0.0
     }
   },
@@ -104,7 +104,7 @@
       "input_tokens": 0,
       "output_tokens": 0,
       "latency_ms": 0.0,
-      "steps": 5,
+      "steps": 4,
       "cost_usd": 0.0
     }
   },

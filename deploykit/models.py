@@ -286,8 +286,6 @@ class ScriptedModel:
                 return say(
                     "That's within our late-cancellation window, so I've sent it to staff to approve. You'll hear back soon."
                 )
-            if r.get("cancelled") and "send_confirmation" not in done:
-                return call("send_confirmation", booking_id=nxt["booking_id"])
             return say(
                 f"Done. Your {nxt['service']} on {nxt['start']} is cancelled, and I've texted you a confirmation."
             )
@@ -319,8 +317,6 @@ class ScriptedModel:
             r = done["book_appointment"][-1]
             if r.get("error"):
                 return say("That time isn't available. Want me to check other times that day?")
-            if "send_confirmation" not in done:
-                return call("send_confirmation", booking_id=r["booking_id"])
             return say(
                 f"You're booked for {r['service']} on {r['start']}. I've texted you a confirmation (ref {r['booking_id']})."
             )

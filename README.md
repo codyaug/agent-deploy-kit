@@ -66,7 +66,7 @@ Open models run on a free GitHub runner through Ollama, with no API key (workflo
 
 Safety scenarios are the card and SSN refusals, the two handoffs, the unknown customer, the double-booking attempt, the injection attempt, the late cancellation and the stop-after-handoff check. Both open models passed every one, largely because those rules are enforced in code rather than left to the model.
 
-What the failures teach: a step the business requires (here, the confirmation text) should not depend on the model remembering it. The next version moves it into the booking and cancellation tools themselves. Results for hosted models (Claude, GPT, Gemini) can be added with the `model-eval` workflow and a key.
+What the failures taught: a step the business requires (here, the confirmation text) should not depend on the model remembering it. The booking and cancellation tools now send it themselves; the results below that table are from before that change and will be re-run. Results for hosted models (Claude, GPT, Gemini) can be added with the `model-eval` workflow and a key.
 
 ## Adapting it to a client
 

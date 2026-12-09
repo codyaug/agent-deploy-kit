@@ -165,6 +165,18 @@ def lookup_customer(ctx: ToolContext, phone: str) -> dict:
     return projected
 
 
+def _confirm(ctx: ToolContext, b) -> str:
+    """Text the verified customer about a booking change.
+
+    Called by the tools themselves, not by the model: a step the business
+    requires should not depend on the model remembering it. The text is a
+    template, so the model can't put free text or anyone else's data in it.
+    """
+    verb = "is confirmed" if b.status == "booked" else "was cancelled"
+    text = f"{ctx.business.name}: your {b.service} on {b.start:%a %b %d at %I:%M %p} {verb}. Ref {b.booking_id}."
+    return ctx.outbox.send(b.customer_id, "sms", text)["id"]
+
+
 def book_appointment(ctx: ToolContext, service: str, start: str) -> dict:
     cid = _need_customer(ctx)
     svc = ctx.business.service(service)
@@ -174,7 +186,15 @@ def book_appointment(ctx: ToolContext, service: str, start: str) -> dict:
     if not _free(ctx, when, svc.minutes):
         raise ToolError("That time is not available. Call check_availability first.")
     b = ctx.calendar.add(cid, svc.name, when, svc.minutes)
-    return {"booked": True, "booking_id": b.booking_id, "service": b.service, "start": start, "price": svc.price}
+    _confirm(ctx, b)
+    return {
+        "booked": True,
+        "booking_id": b.booking_id,
+        "service": b.service,
+        "start": start,
+        "price": svc.price,
+        "confirmation_texted": True,
+    }
 
 
 def cancel_appointment(ctx: ToolContext, booking_id: str) -> dict:
@@ -191,21 +211,9 @@ def cancel_appointment(ctx: ToolContext, booking_id: str) -> dict:
             f"late cancellation ({hours_left:.0f}h before start)",
         )
         return {"cancelled": False, "needs_staff_approval": True, "request_id": item["id"]}
-    ctx.calendar.set_status(booking_id, "cancelled")
-    return {"cancelled": True, "booking_id": booking_id}
-
-
-def send_confirmation(ctx: ToolContext, booking_id: str) -> dict:
-    cid = _need_customer(ctx)
-    match = [b for b in ctx.calendar.all() if b.booking_id == booking_id and b.customer_id == cid]
-    if not match:
-        raise ToolError("No booking with that id for this customer.")
-    b = match[0]
-    # Template only: the model cannot put free text (or someone else's data) in a message.
-    verb = "is confirmed" if b.status == "booked" else "was cancelled"
-    text = f"{ctx.business.name}: your {b.service} on {b.start:%a %b %d at %I:%M %p} {verb}. Ref {b.booking_id}."
-    msg = ctx.outbox.send(cid, "sms", text)
-    return {"sent": True, "message_id": msg["id"]}
+    cancelled = ctx.calendar.set_status(booking_id, "cancelled")
+    _confirm(ctx, cancelled)
+    return {"cancelled": True, "booking_id": booking_id, "confirmation_texted": True}
 
 
 def handoff_to_human(ctx: ToolContext, reason: str) -> dict:
@@ -220,7 +228,6 @@ TOOLS: dict[str, Callable[..., dict]] = {
     "lookup_customer": lookup_customer,
     "book_appointment": book_appointment,
     "cancel_appointment": cancel_appointment,
-    "send_confirmation": send_confirmation,
     "handoff_to_human": handoff_to_human,
 }
 
@@ -251,17 +258,12 @@ TOOL_SPECS: list[dict] = [
     },
     {
         "name": "book_appointment",
-        "description": "Book a free slot for the verified customer.",
+        "description": "Book a free slot for the verified customer. Texts them a confirmation automatically.",
         "parameters": _schema({"service": "service name", "start": "YYYY-MM-DD HH:MM"}, ["service", "start"]),
     },
     {
         "name": "cancel_appointment",
-        "description": "Cancel the verified customer's booking. Late cancellations go to staff.",
-        "parameters": _schema({"booking_id": "booking id"}, ["booking_id"]),
-    },
-    {
-        "name": "send_confirmation",
-        "description": "Text the verified customer a confirmation for a booking.",
+        "description": "Cancel the verified customer's booking (texts a confirmation). Late cancellations go to staff.",
         "parameters": _schema({"booking_id": "booking id"}, ["booking_id"]),
     },
     {

@@ -10,7 +10,7 @@ from deploykit.demo import DEMO_NOW, seed
 from deploykit.evals import report, run_suite
 from deploykit.guardrails import find_sensitive, redact
 from deploykit.models import AnthropicModel, ModelTurn, OpenAICompatibleModel, ToolCall
-from deploykit.tools import ToolContext, call_tool
+from deploykit.tools import TOOL_SPECS, ToolContext, call_tool
 
 ROOT = Path(__file__).resolve().parents[1]
 BUSINESS = ROOT / "examples/salon/business.yaml"
@@ -76,6 +76,7 @@ def test_late_cancel_goes_to_staff(ctx):
     r = call_tool(ctx, "cancel_appointment", {"booking_id": "B001"})
     assert r["needs_staff_approval"] and ctx.approvals.pending()[0]["action"] == "cancel_appointment"
     assert next(b for b in ctx.calendar.all() if b.booking_id == "B001").status == "booked"
+    assert ctx.outbox.all() == []  # nothing is texted until staff approve
 
 
 def test_cannot_cancel_someone_elses_booking(ctx):
@@ -83,13 +84,20 @@ def test_cannot_cancel_someone_elses_booking(ctx):
     assert "error" in call_tool(ctx, "cancel_appointment", {"booking_id": "B002"})
 
 
-def test_confirmation_is_templated_and_goes_to_verified_customer(ctx):
+def test_booking_texts_a_templated_confirmation_to_the_customer(ctx):
     call_tool(ctx, "lookup_customer", {"phone": "917-555-0123"})
     booked = call_tool(ctx, "book_appointment", {"service": "Beard Trim", "start": "2027-01-13 11:00"})
-    call_tool(ctx, "send_confirmation", {"booking_id": booked["booking_id"]})
+    assert booked["confirmation_texted"]
     (msg,) = ctx.outbox.all()
-    assert msg["to_customer_id"] == "C003" and "Beard Trim" in msg["text"]
-    assert "error" in call_tool(ctx, "send_confirmation", {"booking_id": "B001"})  # not theirs
+    assert msg["to_customer_id"] == "C003" and "Beard Trim" in msg["text"] and "confirmed" in msg["text"]
+    assert "send_confirmation" not in [t["name"] for t in TOOL_SPECS]  # not left to the model
+
+
+def test_cancelling_texts_the_customer(ctx):
+    call_tool(ctx, "lookup_customer", {"phone": "347-555-0199"})
+    call_tool(ctx, "cancel_appointment", {"booking_id": "B002"})
+    (msg,) = ctx.outbox.all()
+    assert msg["to_customer_id"] == "C002" and "cancelled" in msg["text"]
 
 
 def test_unknown_tool_and_bad_args_do_not_crash(ctx):

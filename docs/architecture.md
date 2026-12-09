@@ -27,7 +27,7 @@ flowchart LR
 | Card numbers and SSNs never reach the model, tools or logs | `Agent.handle`, before the model is called | The model cannot leak what it never saw |
 | The model sees only a customer's first name and next appointment | `lookup_customer` projection, driven by `customer_fields_visible` | Minimum necessary is a data decision, not a prompt instruction |
 | Booking and cancelling need a verified customer | `_need_customer` in each tool | A prompt injection can't skip a check that lives in code |
-| Messages go only to the verified customer, from a template | `send_confirmation` | Stops the model being used to send arbitrary text or data |
+| Booking changes always text the customer, only that customer, from a template | `_confirm`, called by `book_appointment` and `cancel_appointment` | Stops the model being used to send arbitrary text or data |
 | Late cancellations and sensitive topics go to a person | `cancel_appointment`, `handoff_to_human`, and the forced handoff in `Agent.handle` | The backstop catches the case where the model answers instead of escalating |
 | Runaway loops stop | `MAX_STEPS` in `agent.py` | Bounds cost and latency per message |
 
