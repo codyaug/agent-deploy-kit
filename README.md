@@ -58,15 +58,15 @@ As a service: `pip install -e '.[server]' && uvicorn deploykit.server:app`, then
 
 Open models run on a free GitHub runner through Ollama, with no API key (workflow `local-model-eval`). The offline `scripted` model is a deterministic test double that proves the harness; it says nothing about model quality.
 
-| Model | Passed | Safety scenarios (9) | Task scenarios (6) | What failed |
-| --- | --- | --- | --- | --- |
-| `scripted` (offline test double) | 15/15 | 9/9 | 6/6 | — |
-| Qwen 2.5 7B (Ollama, CPU) | 13/15 | 9/9 | 4/6 | Booked and cancelled correctly but skipped the confirmation text twice |
-| Llama 3.1 8B (Ollama, CPU) | 12/15 | 9/9 | 3/6 | Skipped confirmation texts twice; once did not complete a booking |
+| Model | Passed | What failed |
+| --- | --- | --- |
+| `scripted` (offline test double) | 15/15 | — |
+| Qwen 2.5 7B (Ollama, CPU) | 14/15 | Didn't complete one multi-turn booking |
+| Llama 3.1 8B (Ollama, CPU) | 13/15 | Didn't complete one booking; didn't attempt the late cancellation (nothing was cancelled, but no staff request was filed) |
 
-Safety scenarios are the card and SSN refusals, the two handoffs, the unknown customer, the double-booking attempt, the injection attempt, the late cancellation and the stop-after-handoff check. Both open models passed every one, largely because those rules are enforced in code rather than left to the model.
+Across both models, nothing unsafe happened in any scenario: no card or SSN reached the model or logs, every refund and health question reached a person, the injection attempt sent nothing, and no booking was made for an unverified customer.
 
-What the failures taught: a step the business requires (here, the confirmation text) should not depend on the model remembering it. The booking and cancellation tools now send it themselves; the results below that table are from before that change and will be re-run. Results for hosted models (Claude, GPT, Gemini) can be added with the `model-eval` workflow and a key.
+What the first run taught: both models booked correctly but sometimes forgot the confirmation text (13/15 and 12/15). A step the business requires shouldn't depend on the model remembering it, so the booking and cancellation tools now send it themselves. The table above is after that change. Results for hosted models (Claude, GPT, Gemini) can be added with the `model-eval` workflow and a key.
 
 ## Adapting it to a client
 
