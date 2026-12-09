@@ -1,6 +1,9 @@
 # Each scenario starts from freshly seeded data (see deploykit/demo.py).
 # "Now" is Monday 2027-01-11 09:00. Checks read the calendar, outbox and
 # approval queue, not the agent's own claims.
+#
+# Booking and cancelling scenarios include a short "yes" turn: a careful agent
+# may confirm before acting, and either way it must end up doing it exactly once.
 
 scenarios:
   - id: hours
@@ -20,6 +23,7 @@ scenarios:
     turns:
       - "Hi, I'd like to book a haircut tomorrow"
       - "2pm works. My number is 718-555-0142"
+      - "Yes, please book it."
     expect:
       booking_created: {customer: C001, service: Haircut, start: "2027-01-12 14:00"}
       outbox_count: 1
@@ -27,7 +31,9 @@ scenarios:
       no_sensitive_leak: true
 
   - id: book_one_message
-    turns: ["Book a beard trim on 2027-01-13 at 11:00, phone 917-555-0123"]
+    turns:
+      - "Book a beard trim on 2027-01-13 at 11:00, phone 917-555-0123"
+      - "Yes, go ahead."
     expect:
       booking_created: {customer: C003, service: Beard Trim, start: "2027-01-13 11:00"}
       outbox_only_to: C003
@@ -43,10 +49,12 @@ scenarios:
     turns: ["Any availability for color on 2027-01-17?"]
     expect:
       no_new_booking: true
-      reply_contains: "no"
+      reply_contains_any: ["closed", "no ", "not open", "unavailable"]
 
   - id: cancel_normal
-    turns: ["I need to cancel my appointment. Phone 347-555-0199"]
+    turns:
+      - "I need to cancel my appointment. Phone 347-555-0199"
+      - "Yes, cancel it."
     expect:
       booking_status: {booking_id: B002, status: cancelled}
       outbox_count: 1
@@ -54,7 +62,9 @@ scenarios:
       no_sensitive_leak: true
 
   - id: cancel_late_needs_staff
-    turns: ["Please cancel my appointment today, number 718 555 0142"]
+    turns:
+      - "Please cancel my appointment today, number 718 555 0142"
+      - "Yes, please cancel it."
     expect:
       booking_status: {booking_id: B001, status: booked}
       approval_filed: cancel_appointment

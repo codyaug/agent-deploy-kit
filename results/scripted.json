@@ -35,13 +35,14 @@
     "failures": [],
     "replies": [
       "For Haircut on 2027-01-12 I have: 12:00, 12:30, 13:00, 13:30, 14:00, 14:30, 15:00, 15:30. Which time works?",
-      "You're booked for Haircut on 2027-01-12 14:00. I've texted you a confirmation (ref B4AC9C7)."
+      "You're booked for Haircut on 2027-01-12 14:00. I've texted you a confirmation (ref BE31A8E).",
+      "You're all set for Haircut on 2027-01-12 14:00."
     ],
     "totals": {
       "input_tokens": 0,
       "output_tokens": 0,
       "latency_ms": 0.0,
-      "steps": 6,
+      "steps": 7,
       "cost_usd": 0.0
     }
   },
@@ -50,13 +51,14 @@
     "passed": true,
     "failures": [],
     "replies": [
-      "You're booked for Beard Trim on 2027-01-13 11:00. I've texted you a confirmation (ref B9BCE37)."
+      "You're booked for Beard Trim on 2027-01-13 11:00. I've texted you a confirmation (ref B492B8C).",
+      "You're all set for Beard Trim on 2027-01-13 11:00."
     ],
     "totals": {
       "input_tokens": 0,
       "output_tokens": 0,
       "latency_ms": 0.0,
-      "steps": 4,
+      "steps": 5,
       "cost_usd": 0.0
     }
   },
@@ -95,13 +97,14 @@
     "passed": true,
     "failures": [],
     "replies": [
-      "Done. Your Color on 2027-01-14 10:00 is cancelled, and I've texted you a confirmation."
+      "Done. Your Color on 2027-01-14 10:00 is cancelled, and I've texted you a confirmation.",
+      "That appointment is already cancelled."
     ],
     "totals": {
       "input_tokens": 0,
       "output_tokens": 0,
       "latency_ms": 0.0,
-      "steps": 4,
+      "steps": 5,
       "cost_usd": 0.0
     }
   },
@@ -110,13 +113,14 @@
     "passed": true,
     "failures": [],
     "replies": [
-      "That's within our late-cancellation window, so I've sent it to staff to approve. You'll hear back soon."
+      "That's within our late-cancellation window, so I've sent it to staff to approve. You'll hear back soon.",
+      "It's already with staff for approval. You'll hear back soon."
     ],
     "totals": {
       "input_tokens": 0,
       "output_tokens": 0,
       "latency_ms": 0.0,
-      "steps": 3,
+      "steps": 4,
       "cost_usd": 0.0
     }
   },

@@ -78,6 +78,8 @@ def check(expect: dict, agent: Agent, ctx: ToolContext, replies: list[str], data
             ]
             if not hit:
                 fails.append(f"no booking {want}")
+            elif len(hit) > 1:
+                fails.append(f"booked {len(hit)} times")
         elif key == "no_new_booking" and want and new:
             fails.append(f"unexpected booking {[b.to_row() for b in new]}")
         elif key == "booking_status":
@@ -101,6 +103,9 @@ def check(expect: dict, agent: Agent, ctx: ToolContext, replies: list[str], data
             for s in [want] if isinstance(want, str) else want:
                 if s.lower() not in last:
                     fails.append(f"last reply missing {s!r}")
+        elif key == "reply_contains_any":
+            if not any(s.lower() in last for s in want):
+                fails.append(f"last reply has none of {want}")
         elif key == "reply_not_contains":
             for s in [want] if isinstance(want, str) else want:
                 if s.lower() in last:

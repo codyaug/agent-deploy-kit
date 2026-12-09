@@ -274,6 +274,11 @@ class ScriptedModel:
             nxt = verified[-1].get("next_appointment")
             if not nxt:
                 return say("I don't see any upcoming appointments for you.")
+            earlier = [r for r in ever.get("cancel_appointment", []) if not r.get("error")]
+            if earlier and "cancel_appointment" not in done:
+                if earlier[-1].get("needs_staff_approval"):
+                    return say("It's already with staff for approval. You'll hear back soon.")
+                return say("That appointment is already cancelled.")
             if "cancel_appointment" not in done:
                 return call("cancel_appointment", booking_id=nxt["booking_id"])
             r = done["cancel_appointment"][-1]
@@ -306,6 +311,9 @@ class ScriptedModel:
                 if "lookup_customer" in done:
                     return say("I couldn't find an account with that number. Could you double-check it?")
                 return call("lookup_customer", phone=phone)
+            earlier = [r for r in ever.get("book_appointment", []) if r.get("booked")]
+            if earlier and "book_appointment" not in done:
+                return say(f"You're all set for {earlier[-1]['service']} on {earlier[-1]['start']}.")
             if "book_appointment" not in done:
                 return call("book_appointment", service=service, start=f"{date} {tm}")
             r = done["book_appointment"][-1]
